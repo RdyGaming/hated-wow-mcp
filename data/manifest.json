@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-20T20:40:55.367Z",
+  "generatedAt": "2026-11-30T18:25:38.797Z",
   "flavors": {
     "mainline": {
       "functions": 6440,
@@ -26,8 +26,8 @@
       "functions": 6624,
       "events": 1817,
       "tables": 1759,
-      "globals": 7092,
-      "cvars": 1785
+      "globals": 7094,
+      "cvars": 1784
     }
   }
 }
