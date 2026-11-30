@@ -22,3 +22,5 @@ data/sync-state.json*
 data/sync.l*
 # The one-click bundle, built by npm run mcpb
 build/
+# Left by an interrupted sync
+data/**/*.tmp

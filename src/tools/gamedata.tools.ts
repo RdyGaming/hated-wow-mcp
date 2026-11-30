@@ -210,8 +210,8 @@ export const gameDataTools: ToolDef[] = [
       title: "Show game data availability",
       annotations: READ_ONLY,
       description:
-        "Report which game data sets are synced — the file/FileDataID index and the " +
-        "texture atlas index — with counts and sync dates, the progress of any " +
+        "Report which game data sets are synced (the file/FileDataID index and the " +
+        "texture atlas index) with counts and sync dates, the progress of any " +
         "background sync, and what to run for anything missing. Use this when a game data lookup returns nothing.",
       inputSchema: {},
     },
