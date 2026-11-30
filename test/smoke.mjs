@@ -958,7 +958,7 @@ await verify("the server speaks MCP over stdio and lists every tool", async () =
   });
 });
 
-await verify("no tool schema carries keywords that Gemini-based clients reject", async () => {
+await verify("no tool schema carries keywords that strict clients reject", async () => {
   await withServer(async ({ request }) => {
     const { tools } = (await request("tools/list", {})).result;
     const bad = [];
@@ -969,11 +969,15 @@ await verify("no tool schema carries keywords that Gemini-based clients reject",
         if (k === "$schema" || (k === "additionalProperties" && typeof v === "boolean")) {
           bad.push(`${tool}: ${k}`);
         }
+        // Draft-07 tuples (what z.tuple emits) are invalid in Draft 2020-12.
+        if ((k === "items" && Array.isArray(v)) || k === "additionalItems") {
+          bad.push(`${tool}: ${k} (Draft-07 tuple)`);
+        }
         walk(v, tool);
       }
     };
     for (const t of tools) walk(t.inputSchema, t.name);
-    assert.deepEqual(bad, [], `these fail Gemini function declarations:\n  ${bad.join("\n  ")}`);
+    assert.deepEqual(bad, [], `these fail strict clients:\n  ${bad.join("\n  ")}`);
   });
 });
 
