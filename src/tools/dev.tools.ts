@@ -59,7 +59,7 @@ export const devTools: ToolDef[] = [
         knownGlobals: z
           .array(z.string())
           .optional()
-          .describe("Globals defined elsewhere (embedded libraries, other files) — suppresses unknown-API warnings for them."),
+          .describe("Globals defined elsewhere (embedded libraries, other files), suppresses unknown-API warnings for them."),
         disable: z.array(z.string()).optional().describe("Rule ids to suppress."),
       },
     },
@@ -100,7 +100,7 @@ export const devTools: ToolDef[] = [
         "Validate WoW interface XML against Blizzard's own UI.xsd: unknown or " +
         "misspelled elements and attributes, invalid nesting, bad enum values, and " +
         "structural mistakes like a virtual frame with no name. Run this on every " +
-        "XML file an addon loads — the client silently ignores what it does not " +
+        "XML file an addon loads; the client silently ignores what it does not " +
         "understand, so these mistakes are otherwise invisible.",
       inputSchema: {
         xml: z.string().optional().describe("XML source to validate."),
@@ -308,7 +308,7 @@ export const devTools: ToolDef[] = [
       title: "Show the local WoW installation",
       annotations: READ_ONLY,
       description:
-        "Report the World of Warcraft installations found on this machine — their " +
+        "Report the World of Warcraft installations found on this machine, their " +
         "paths, flavors, build numbers, and the addons currently installed. Use " +
         "this to confirm which client tools will target and to discover addon " +
         "folders to lint.",

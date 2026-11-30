@@ -24,7 +24,7 @@ export const apiTools: ToolDef[] = [
       title: "Search the in-game Lua API",
       annotations: READ_ONLY,
       description:
-        "Search World of Warcraft's in-game Lua API — the functions an addon can " +
+        "Search World of Warcraft's in-game Lua API: the functions an addon can " +
         "call from inside the client. Covers namespaced functions (C_Item.GetItemInfo), " +
         "legacy globals (UnitHealth), and widget methods (Frame:SetPoint). Results " +
         "include full argument and return signatures. Use this before writing any " +
@@ -106,7 +106,7 @@ export const apiTools: ToolDef[] = [
       annotations: READ_ONLY,
       description:
         "Search the Enum.*, Constants.* and structure tables the in-game API uses " +
-        "— for example Enum.ItemQuality or the AuraData structure returned by " +
+        "for example Enum.ItemQuality or the AuraData structure returned by " +
         "C_UnitAuras. Searching for a member name finds the table that contains it.",
       inputSchema: {
         query: z.string().describe("Type, enum, constant or member name."),
@@ -219,7 +219,7 @@ export const apiTools: ToolDef[] = [
       inputSchema: {},
     },
     handler: async () => {
-      const lines: string[] = ["WoW MCP server — loaded data sets", ""];
+      const lines: string[] = ["WoW MCP server: loaded data sets", ""];
 
       for (const flavorId of ["mainline", "mists", "vanilla", "forever"]) {
         const f = resolveFlavor(flavorId);

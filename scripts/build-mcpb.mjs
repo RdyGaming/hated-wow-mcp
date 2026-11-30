@@ -31,6 +31,7 @@ writeFileSync(
       homepage: pkg.homepage,
       support: pkg.bugs.url,
       license: pkg.license,
+      privacy_policies: [`${pkg.homepage.split("#")[0]}#privacy-policy`],
       keywords: pkg.keywords,
       server: {
         type: "node",

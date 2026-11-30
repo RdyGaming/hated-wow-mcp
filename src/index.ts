@@ -30,7 +30,7 @@ async function main(): Promise<void> {
   // `--list` is a smoke test: it proves the tool table and every data set load
   // without needing an MCP client attached.
   if (process.argv.includes("--list")) {
-    process.stdout.write(`Hated WoW MCP — ${ALL_TOOLS.length} tools\n\n`);
+    process.stdout.write(`Hated WoW MCP: ${ALL_TOOLS.length} tools\n\n`);
     for (const tool of ALL_TOOLS) {
       process.stdout.write(`  ${tool.name}\n      ${tool.config.title}\n`);
     }

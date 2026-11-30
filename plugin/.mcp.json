@@ -1,5 +1,5 @@
 {
   "mcpServers": {
-    "wow": { "command": "npx", "args": ["-y", "hated-wow-mcp"] }
+    "wow": { "command": "npx", "args": ["-y", "hated-wow-mcp@0.10.1"] }
   }
 }

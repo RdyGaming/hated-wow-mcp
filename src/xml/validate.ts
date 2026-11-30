@@ -235,7 +235,7 @@ export function validateXml(source: string, file = "<inline>"): XmlValidation {
       severity: "error",
       line: 1,
       column: 1,
-      message: "No elements found — a UI XML file must contain a <Ui> root element.",
+      message: "No elements found; a UI XML file must contain a <Ui> root element.",
     });
   }
 
@@ -286,7 +286,7 @@ function validateAttributes(
         severity: near ? "error" : "warning",
         ...pos,
         message: near
-          ? `Attribute "${name}" on <${elementName}> should be "${near}" — attribute names are case-sensitive and the client ignores unknown ones.`
+          ? `Attribute "${name}" on <${elementName}> should be "${near}"; attribute names are case-sensitive and the client ignores unknown ones.`
           : `Attribute "${name}" is not defined for <${elementName}>, so the client will ignore it.`,
         ...(near ? { suggestion: `${near}="${value}"` } : {}),
       });

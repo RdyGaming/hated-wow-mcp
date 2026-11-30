@@ -69,7 +69,7 @@ if (target === "all") {
   for (const name of names) {
     const code = run(name, args);
     if (code !== 0) {
-      process.stderr.write(`\n${name} sync failed — stopping.\n`);
+      process.stderr.write(`\n${name} sync failed, stopping.\n`);
       process.exit(code);
     }
   }

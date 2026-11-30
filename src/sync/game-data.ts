@@ -94,7 +94,7 @@ async function download(url: string, dest: string, force = false): Promise<Downl
   const res = await fetch(url, { headers, redirect: "follow" });
 
   if (res.status === 304) {
-    process.stderr.write("  unchanged upstream — reusing the cached copy\n");
+    process.stderr.write("  unchanged upstream; reusing the cached copy\n");
     return { notModified: true, ...(prior?.etag ? { etag: prior.etag } : {}) };
   }
   if (!res.ok || !res.body) {
@@ -312,7 +312,7 @@ async function fetchDb2(table: string, build?: string): Promise<Record<string, s
         "let the page finish loading, then re-run this command.",
         "",
         "Still failing? You are probably on a blocked datacentre, cloud or VPN",
-        "IP — try a normal desktop connection with any VPN turned off.",
+        "IP; try a normal desktop connection with any VPN turned off.",
         "",
         "This step only powers wow_atlas_search. The file index above is already",
         "written, and the other tools work without it.",
@@ -416,7 +416,7 @@ async function main(): Promise<void> {
   // on a third-party host that may be unreachable from some networks.
   const files = await buildFilesIndex(full, force);
   if (files === null) {
-    process.stderr.write("file index already current — skipped (--force to rebuild)\n");
+    process.stderr.write("file index already current, skipped (--force to rebuild)\n");
   } else {
     const filesPath = resolve(DATA_DIR, "files-index.json");
     writeAtomic(filesPath, JSON.stringify(files));

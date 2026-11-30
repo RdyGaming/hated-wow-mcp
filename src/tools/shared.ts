@@ -59,7 +59,7 @@ export function stalenessNote(generatedAt: string | undefined, dataset: Dataset)
     dataset === "uisource" ? "the UI source sync" : "the game data sync";
   return (
     `\n\n[This answer comes from data synced ${days} days ago. WoW has very ` +
-    `likely patched since — re-run ${command} before trusting it. ` +
+    `likely patched since; re-run ${command} before trusting it. ` +
     `wow_data_status shows the details.]`
   );
 }
@@ -88,6 +88,6 @@ export function cap(body: string, maxChars = 60_000): string {
   if (body.length <= maxChars) return body;
   return (
     body.slice(0, maxChars) +
-    `\n\n[output truncated at ${maxChars} characters — narrow the query or lower \`limit\` to see the rest]`
+    `\n\n[output truncated at ${maxChars} characters; narrow the query or lower \`limit\` to see the rest]`
   );
 }

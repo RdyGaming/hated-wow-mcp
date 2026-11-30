@@ -687,7 +687,7 @@ async function main(): Promise<void> {
     process.stderr.write(
       changed
         ? `[${flavor}] wrote ${target} (${JSON.stringify(built.counts)})\n`
-        : `[${flavor}] unchanged upstream — left as is\n`,
+        : `[${flavor}] unchanged upstream; left as is\n`,
     );
   }
 

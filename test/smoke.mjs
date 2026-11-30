@@ -1287,7 +1287,13 @@ await verify("every install button and plugin file runs the published package", 
   const vscode = new URL(readme.match(/https:\/\/insiders\.vscode\.dev\/redirect[^)]+/)[0]).searchParams.get("url");
   assert.deepEqual(JSON.parse(decodeURIComponent(vscode.split("?")[1])), { name: "wow", ...expected });
   const json = async (p) => JSON.parse(await readFile(new URL(`../${p}`, import.meta.url), "utf8"));
-  assert.deepEqual((await json("plugin/.mcp.json")).mcpServers.wow, expected);
+  // The plugin pins the version: the directory refuses an unpinned package.
+  const pkg = await json("package.json");
+  assert.deepEqual((await json("plugin/.mcp.json")).mcpServers.wow, {
+    command: "npx",
+    args: ["-y", `hated-wow-mcp@${pkg.version}`],
+  }, "bump plugin/.mcp.json with package.json");
+  assert.equal((await json("plugin/.claude-plugin/plugin.json")).version, pkg.version, "bump plugin.json with package.json");
   const market = await json(".claude-plugin/marketplace.json");
   assert.equal(market.plugins[0].name, (await json("plugin/.claude-plugin/plugin.json")).name);
   for (const block of readme.matchAll(/```json\n([\s\S]*?)```/g)) JSON.parse(block[1]);

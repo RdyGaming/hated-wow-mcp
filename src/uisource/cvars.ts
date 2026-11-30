@@ -119,7 +119,7 @@ export function renderCVar(hit: CVarHit): string {
     if (entry.secure) {
       // The one field that changes what an addon may legally do.
       lines.push(
-        "  PROTECTED: an addon cannot set this — SetCVar will fail or taint. " +
+        "  PROTECTED: an addon cannot set this; SetCVar will fail or taint. " +
           "Offer it as a /console instruction instead.",
       );
     }
@@ -131,11 +131,11 @@ export function renderCVar(hit: CVarHit): string {
   }
 
   if (hit.known === false) {
-    lines.push("  registry:  not listed — registered at runtime, or removed");
+    lines.push("  registry:  not listed; registered at runtime, or removed");
   }
 
   if (!isUsedByUi(hit)) {
-    lines.push("  usage:     Blizzard's UI never touches it — no usage to learn from");
+    lines.push("  usage:     Blizzard's UI never touches it; no usage to learn from");
     return lines.join("\n");
   }
 

@@ -1,9 +1,13 @@
 {
   "name": "hated-wow-mcp",
+  "version": "0.10.1",
   "description": "World of Warcraft addon development: Lua API, Blizzard's UI source, art lookups, linting and 3D export.",
   "author": { "name": "Hated Gaming" },
   "homepage": "https://github.com/RdyGaming/hated-wow-mcp#readme",
   "repository": "https://github.com/RdyGaming/hated-wow-mcp",
   "license": "MIT",
-  "keywords": ["world-of-warcraft", "wow-addon", "lua", "mcp"]
+  "keywords": ["world-of-warcraft", "wow-addon", "lua", "mcp"],
+  "network": {
+    "hosts": ["registry.npmjs.org", "github.com", "raw.githubusercontent.com", "codeload.github.com", "release-assets.githubusercontent.com", "wago.tools"]
+  }
 }

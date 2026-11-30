@@ -232,7 +232,7 @@ export function validateToc(
     issues.push({
       severity: "warning",
       line: 1,
-      message: "Missing `## Title:` — the addon list will show the folder name instead.",
+      message: "Missing `## Title:`; the addon list will show the folder name instead.",
     });
   }
 

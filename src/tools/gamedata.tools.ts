@@ -24,13 +24,13 @@ function age(generatedAt: string): string {
   const days = ageInDays(generatedAt);
   if (days === null) return "";
   if (days < STALE_AFTER_DAYS) return `  (${days} day${days === 1 ? "" : "s"} old)`;
-  return `  (${days} days old — STALE, re-sync recommended)`;
+  return `  (${days} days old, STALE, re-sync recommended)`;
 }
 
 /** Why the synced data landed where it did, in words a user can act on. */
 const CACHE_ROOT_REASONS: Record<CacheRootReason, string> = {
   env: "set by WOW_MCP_DATA_DIR",
-  checkout: "git checkout — data kept beside the source",
+  checkout: "git checkout: data kept beside the source",
   legacy: "existing sync found in the package directory",
   cache: "OS cache directory",
 };
@@ -60,7 +60,7 @@ export const gameDataTools: ToolDef[] = [
         includeNonInterface: z
           .boolean()
           .optional()
-          .describe("Search beyond interface/** — models, maps, sounds. Requires the full index."),
+          .describe("Search beyond interface/**: models, maps, sounds. Requires the full index."),
         limit: z.number().int().min(1).max(200).optional(),
       },
     },
@@ -69,7 +69,7 @@ export const gameDataTools: ToolDef[] = [
 
       if (includeNonInterface && !files.hasFull) {
         return text(
-          "The full file index is not built — only interface/** is available.\n\n" +
+          "The full file index is not built; only interface/** is available.\n\n" +
             `Run \`${syncCommand("game-data", "--full")}\` to index models, maps and sounds ` +
             "as well (this makes the index considerably larger).",
         );

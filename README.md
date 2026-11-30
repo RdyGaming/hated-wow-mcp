@@ -695,6 +695,21 @@ automatically.
 
 ---
 
+## Privacy policy
+
+- **Collection:** Hated WoW MCP collects no personal data. It has no accounts, no
+  telemetry and no analytics.
+- **Use and storage:** it reads your local World of Warcraft files and the addon code
+  you give its tools, on your machine. Downloaded reference data stays in the
+  [cache folder](#where-the-data-lives) until you delete it.
+- **Sharing:** nothing is uploaded or sold. Downloading data contacts GitHub,
+  wago.tools and npm, which see your IP address as any website does.
+- **Your AI client:** tool results go to the MCP client that asked for them, under that
+  client's own privacy policy.
+- **Contact:** [open an issue](https://github.com/RdyGaming/hated-wow-mcp/issues).
+
+---
+
 ## Contributing
 
 Issues and pull requests welcome at

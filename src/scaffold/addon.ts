@@ -57,7 +57,7 @@ export function scaffoldAddon(opts: ScaffoldOptions): GeneratedFile[] {
     const lines = [
       `## Interface: ${flavors.map((f) => f.interfaceVersion).join(", ")}`,
       `## Title: ${name}`,
-      `## Notes: ${opts.notes ?? `${name} — a World of Warcraft addon.`}`,
+      `## Notes: ${opts.notes ?? `${name}, a World of Warcraft addon.`}`,
       `## Author: ${opts.author ?? "Your Name"}`,
       `## Version: ${opts.version ?? "1.0.0"}`,
       `## X-Curse-Project-ID: `,
@@ -374,7 +374,7 @@ Copy or symlink this folder into your AddOns directory:
 World of Warcraft/_retail_/Interface/AddOns/${name}/
 \`\`\`
 
-A symlink is usually better than a copy — the client reads the files at load
+A symlink is usually better than a copy; the client reads the files at load
 time, so \`/reload\` picks up your edits without another copy step.
 
 ## Layout

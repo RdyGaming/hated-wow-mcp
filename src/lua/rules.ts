@@ -118,7 +118,7 @@ export const SIGNATURE_CHANGES: Migration[] = [
     from: "C_Container.GetContainerItemInfo",
     to: "C_Container.GetContainerItemInfo",
     note:
-      "Returns a single ContainerItemInfo table since 10.0 — the old multi-return " +
+      "Returns a single ContainerItemInfo table since 10.0; the old multi-return " +
       "form (icon, count, locked, quality, ...) is gone. Index the table by field.",
   },
   {
@@ -272,7 +272,7 @@ export const PATTERN_RULES: PatternRule[] = [
     severity: "warning",
     pattern: /COMBAT_LOG_EVENT_UNFILTERED/,
     message:
-      "COMBAT_LOG_EVENT_UNFILTERED carries no payload arguments — read the event " +
+      "COMBAT_LOG_EVENT_UNFILTERED carries no payload arguments; read the event " +
       "with CombatLogGetCurrentEventInfo() inside the handler.",
   },
   {

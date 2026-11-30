@@ -23,7 +23,7 @@ export const uiSourceTools: ToolDef[] = [
       title: "Search Blizzard's XML frame templates",
       annotations: READ_ONLY,
       description:
-        "Search the virtual XML templates that ship with the game — the frames an " +
+        "Search the virtual XML templates that ship with the game: the frames an " +
         "addon can inherit by name to get Blizzard's own look and behaviour " +
         "(buttons, scroll lists, panels, tooltips). Shows the inheritance chain, " +
         "attached mixins and where each is defined. Use this instead of writing " +
@@ -69,7 +69,7 @@ export const uiSourceTools: ToolDef[] = [
       title: "Search Blizzard's Lua mixins",
       annotations: READ_ONLY,
       description:
-        "Search the mixin tables Blizzard's UI uses — reusable method sets attached " +
+        "Search the mixin tables Blizzard's UI uses: reusable method sets attached " +
         "to frames via the XML mixin attribute or CreateFromMixins. Searching a " +
         "method name finds the mixin that defines it. Use this to reuse Blizzard's " +
         "behaviour or to understand what a template's methods do.",
@@ -101,7 +101,7 @@ export const uiSourceTools: ToolDef[] = [
       title: "Look up console variables (CVars)",
       annotations: READ_ONLY,
       description:
-        "Find the game's console variables — the settings behind SetCVar/GetCVar. " +
+        "Find the game's console variables: the settings behind SetCVar/GetCVar. " +
         "Covers every CVar the client registers, and for the ones Blizzard's own " +
         "UI touches, shows how it reads them, where, and what the options screen " +
         "calls them. Use this before writing SetCVar, or to discover which CVar " +
@@ -112,7 +112,7 @@ export const uiSourceTools: ToolDef[] = [
         usedOnly: z
           .boolean()
           .optional()
-          .describe("Only CVars Blizzard's own UI reads or writes — the documented-by-example ones."),
+          .describe("Only CVars Blizzard's own UI reads or writes, the documented-by-example ones."),
         limit: z.number().int().min(1).max(100).optional(),
       },
     },
@@ -192,7 +192,7 @@ export const uiSourceTools: ToolDef[] = [
       description:
         "Regex-search the full Lua and XML source of the 348 Blizzard addons that " +
         "ship with the client. This is the ground truth for how the game itself " +
-        "does something — event handling, secure frames, data providers, layout. " +
+        "does something: event handling, secure frames, data providers, layout. " +
         "Use it when the API reference tells you what a function is but not how " +
         "it is meant to be used.",
       inputSchema: {

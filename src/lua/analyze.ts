@@ -370,7 +370,7 @@ export function analyzeLua(source: string, opts: AnalyzeOptions): AnalysisResult
         severity: rename.severity ?? (rename.to === null ? "error" : "warning"),
         line: t.line,
         column: t.column,
-        message: `${q.name} — ${rename.note}`,
+        message: `${q.name}: ${rename.note}`,
         ...(rename.to ? { suggestion: rename.to } : {}),
       });
       continue;
@@ -384,7 +384,7 @@ export function analyzeLua(source: string, opts: AnalyzeOptions): AnalysisResult
         severity: "info",
         line: t.line,
         column: t.column,
-        message: `${q.name} — ${sig.note}`,
+        message: `${q.name}: ${sig.note}`,
       });
     }
 
