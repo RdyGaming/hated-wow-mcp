@@ -134,8 +134,17 @@ async function ensureCheckout(branch: string): Promise<string> {
     }
   }
 
-  const partial = `${dir}.partial`;
-  rmSync(partial, { recursive: true, force: true });
+  // Named per process: a git orphaned by a hard kill may still be writing to the
+  // last one, and Windows will not delete files another process has open.
+  const partial = `${dir}.${process.pid}.partial`;
+  for (const entry of readdirSync(CHECKOUT_DIR)) {
+    if (!entry.startsWith(`${branch}.`) || !entry.includes(".partial")) continue;
+    try {
+      rmSync(join(CHECKOUT_DIR, entry), { recursive: true, force: true });
+    } catch {
+      /* Still in use; a later sync clears it. */
+    }
+  }
   if (gitAvailable) {
     process.stderr.write(`[${branch}] cloning ${REPO}…\n`);
     // Captured, not inherited: in a live server the real stdout is the MCP

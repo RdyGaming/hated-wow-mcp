@@ -203,7 +203,7 @@ MB per client). It takes a few minutes. Nothing waits for it, and the tools
 use each part as soon as it lands.
 
 - It runs once. Later launches only fetch what is missing, and a step that failed
-  waits a day before trying again by itself.
+  waits an hour before trying again by itself.
 - Close the client partway and the next launch picks up with the unfinished step.
 - Several clients share one download.
 - **git** is used if you have it, for cheaper updates later, but is not required.

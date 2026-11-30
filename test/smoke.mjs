@@ -1251,7 +1251,7 @@ await verify("the sync lock admits one process and a dead one does not hold it",
     s.writeState({ steps: ["game-data"], current: "game-data", attempted: { "ui-source": new Date().toISOString() } });
     out.progress = s.syncProgress();
     out.backoff = b.stepsToBootstrap();
-    out.nextDay = b.stepsToBootstrap(Date.now() + 25 * 3600 * 1000);
+    out.later = b.stepsToBootstrap(Date.now() + 2 * 3600 * 1000);
     s.releaseLock();
     out.idle = s.syncProgress();
     console.log(JSON.stringify(out));`;
@@ -1268,7 +1268,7 @@ await verify("the sync lock admits one process and a dead one does not hold it",
     assert.equal(out.missing.length, 3);
     assert.match(out.progress, /downloading/);
     assert.ok(!out.backoff.includes("ui-source"), "a step that just ran must not repeat on every launch");
-    assert.equal(out.nextDay.length, 3);
+    assert.equal(out.later.length, 3);
     assert.equal(out.idle, null);
   } finally {
     rmSync(dir, { recursive: true, force: true });

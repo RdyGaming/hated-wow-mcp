@@ -28,7 +28,7 @@ import {
   type SyncState,
 } from "./state.js";
 
-const RETRY_AFTER_MS = 24 * 60 * 60 * 1000;
+const RETRY_AFTER_MS = 60 * 60 * 1000;
 
 function isMissing(step: Step): boolean {
   if (step === "ui-source") return !existsSync(DATA_PATHS.uiSource);
@@ -48,7 +48,7 @@ function isMissing(step: Step): boolean {
 
 /**
  * The steps a first run should fetch. One that already ran to the end in the
- * last day and still left a gap (no network, a blocked host) is not repeated on
+ * last hour and still left a gap (no network, a blocked host) is not repeated on
  * every launch.
  */
 export function stepsToBootstrap(now = Date.now()): Step[] {
