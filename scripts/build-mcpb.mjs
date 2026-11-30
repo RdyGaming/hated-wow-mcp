@@ -15,6 +15,7 @@ mkdirSync("build");
 run("npm pack --ignore-scripts --pack-destination build");
 run(`tar -xzf ${pkg.name}-${pkg.version}.tgz`, "build");
 cpSync("package-lock.json", `${stage}/package-lock.json`);
+cpSync("plugin/.claude-plugin/icon.png", `${stage}/icon.png`);
 run("npm ci --omit=dev --ignore-scripts --no-audit --no-fund", stage);
 
 writeFileSync(
@@ -24,6 +25,7 @@ writeFileSync(
       manifest_version: "0.3",
       name: pkg.name,
       display_name: "Hated WoW MCP",
+      icon: "icon.png",
       version: pkg.version,
       description: "World of Warcraft addon development: Lua API, Blizzard's UI source, art lookups and 3D export.",
       author: { name: pkg.author, url: "https://github.com/RdyGaming" },
