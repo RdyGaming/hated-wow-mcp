@@ -5,8 +5,15 @@ import { fileURLToPath } from "node:url";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 
 import { ALL_TOOLS, createServer } from "./server.js";
+import { bootstrapIfNeeded } from "./sync/bootstrap.js";
 
 async function main(): Promise<void> {
+  // A bundle's settings form can pass an unfilled field through as the literal
+  // "${user_config.x}". Treat that as unset rather than as a path.
+  for (const [key, value] of Object.entries(process.env)) {
+    if (key.startsWith("WOW_") && value?.startsWith("${")) delete process.env[key];
+  }
+
   // `npx hated-wow-mcp sync …` rather than the hated-wow-mcp-sync bin, because
   // npx resolves a bare command to a *package* of that name. There is no
   // package called hated-wow-mcp-sync, so `npx hated-wow-mcp-sync` 404s; only a
@@ -37,6 +44,8 @@ async function main(): Promise<void> {
   // stdout is the MCP transport; anything written there that is not a protocol
   // message corrupts the stream. All diagnostics go to stderr.
   process.stderr.write("Hated WoW MCP ready on stdio\n");
+
+  bootstrapIfNeeded();
 }
 
 main().catch((err) => {

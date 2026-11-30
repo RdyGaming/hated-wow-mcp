@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join, resolve, sep } from "node:path";
 
-import { DATA_PATHS, RUN_IT_YOURSELF, dataMissingMessage, syncCommand, type Flavor } from "../config.js";
+import { DATA_PATHS, dataMissingMessage, syncAdvice, type Flavor } from "../config.js";
 
 export interface UiFile {
   path: string;
@@ -75,13 +75,13 @@ export interface LoadedUiSource {
 
 let cache: Record<string, LoadedUiSource> | null = null;
 
-export const UI_SOURCE_MISSING = dataMissingMessage(
-  "Blizzard UI source",
-  "ui-source",
-);
+/** Drops what is in memory, so the next lookup reads what a sync just wrote. */
+export function resetUiSourceCache(): void {
+  cache = null;
+}
 
 function loadAll(): Record<string, UiSourceIndex> {
-  if (!existsSync(DATA_PATHS.uiSource)) throw new Error(UI_SOURCE_MISSING);
+  if (!existsSync(DATA_PATHS.uiSource)) throw new Error(dataMissingMessage("Blizzard UI source", "ui-source"));
   const all = JSON.parse(readFileSync(DATA_PATHS.uiSource, "utf8")) as Record<
     string,
     UiSourceIndex
@@ -136,7 +136,7 @@ export function loadUiSource(flavor: Flavor): LoadedUiSource {
     // this server exists to prevent, so say what is missing and how to get it.
     throw new Error(
       `The Blizzard UI source for ${flavor.label} has not been synced.\n\n` +
-        `Run \`${syncCommand("ui-source", key)}\` to fetch and index it. ${RUN_IT_YOURSELF}\n` +
+        `${syncAdvice("ui-source", key)}\n` +
         `Synced so far: ${Object.keys(cache).join(", ") || "nothing"}.`,
     );
   }

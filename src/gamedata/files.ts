@@ -2,10 +2,9 @@ import { existsSync, readFileSync } from "node:fs";
 
 import {
   DATA_PATHS,
-  RUN_IT_YOURSELF,
   dataMissingMessage,
   resolveFlavor,
-  syncCommand,
+  syncAdvice,
   type Flavor,
 } from "../config.js";
 import { cacheRoot } from "../paths.js";
@@ -37,11 +36,9 @@ export interface LoadedFiles {
 
 let cache: LoadedFiles | null = null;
 
-export const FILES_MISSING = dataMissingMessage("game file", "game-data");
-
 export function loadFiles(): LoadedFiles {
   if (cache) return cache;
-  if (!existsSync(DATA_PATHS.files)) throw new Error(FILES_MISSING);
+  if (!existsSync(DATA_PATHS.files)) throw new Error(dataMissingMessage("game file", "game-data"));
 
   const raw = JSON.parse(readFileSync(DATA_PATHS.files, "utf8")) as FilesIndex;
   const entries = raw.full ?? raw.interface;
@@ -167,13 +164,18 @@ export interface AtlasIndex {
 
 const atlasCache = new Map<string, { raw: AtlasIndex; byName: Map<string, AtlasEntry> }>();
 
+/** Drops what is in memory, so the next lookup reads what a sync just wrote. */
+export function resetFileCaches(): void {
+  cache = null;
+  atlasCache.clear();
+}
+
 function atlasMissing(flavor: Flavor): string {
   return [
     `The texture atlas index for ${flavor.label} has not been built yet.`,
     "",
-    `Run \`${syncCommand("game-data", flavor.apiIndex)}\` to fetch and index it.`,
-    "That sync downloads from public mirrors and needs outbound network access.",
-    RUN_IT_YOURSELF,
+    syncAdvice("game-data", flavor.apiIndex),
+    "The sync downloads from public mirrors and needs outbound network access.",
     "",
     `It will be written to ${cacheRoot()}`,
     "",

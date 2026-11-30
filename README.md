@@ -3,20 +3,84 @@
 [![npm](https://img.shields.io/npm/v/hated-wow-mcp)](https://www.npmjs.com/package/hated-wow-mcp)
 [![license](https://img.shields.io/npm/l/hated-wow-mcp)](LICENSE)
 
-**An MCP server for writing World of Warcraft addons, and for pulling models out
-of the game.** Free and open source.
+**Zero-config out of the box, full local CASC/art/3D workstation when synced.**
+An MCP server for writing World of Warcraft addons and pulling models out of the
+game. Free and open source. No account, no API key, and it syncs itself on first
+run.
 
-It gives your MCP client things it otherwise guesses at: the **in-game Lua
-API** for the client you are targeting, **Blizzard's own shipped UI source** so
-it can see how the game itself does something, and the **game's art and file
-data** so texture references are real rather than invented. It can also read
-your local install and **export models headless**: creatures and NPCs with their
-skins, props, and buildings, as glTF or OBJ with PNG textures, ready for Blender.
+## Install
 
-28 tools. Setup for Claude Code, Claude Desktop, Cursor, Cline, Antigravity,
-Codex and VS Code is below, and anything else that speaks MCP works too. Or
-[browse them in a local web UI](#browse-it-without-an-mcp-client) with no client at
-all.
+[![Install in Cursor](https://cursor.com/deeplink/mcp-install-dark.svg)](https://cursor.com/en/install-mcp?name=wow&config=eyJjb21tYW5kIjoibnB4IiwiYXJncyI6WyIteSIsImhhdGVkLXdvdy1tY3AiXX0%3D)
+[![Install in VS Code](https://img.shields.io/badge/VS_Code-Install_Server-0098FF?style=flat-square)](https://insiders.vscode.dev/redirect?url=vscode%3Amcp%2Finstall%3F%257B%2522name%2522%253A%2522wow%2522%252C%2522command%2522%253A%2522npx%2522%252C%2522args%2522%253A%255B%2522-y%2522%252C%2522hated-wow-mcp%2522%255D%257D)
+[![Download for Claude Desktop](https://img.shields.io/badge/Claude_Desktop-Download_.mcpb-D97757?style=flat-square)](https://github.com/RdyGaming/hated-wow-mcp/releases/latest/download/hated-wow-mcp.mcpb)
+
+Needs [Node 20+](https://nodejs.org). Pick your client:
+
+**Claude Code**, in a terminal:
+
+```bash
+claude mcp add -s user wow -- npx -y hated-wow-mcp
+```
+
+or as a plugin, inside Claude Code:
+
+```
+/plugin install hated-wow-mcp --marketplace RdyGaming/hated-wow-mcp
+```
+
+Use one or the other, not both, or every tool shows up twice.
+
+**Cursor**: click the button above, or put this in `~/.cursor/mcp.json`:
+
+```json
+{
+  "mcpServers": {
+    "wow": { "command": "npx", "args": ["-y", "hated-wow-mcp"] }
+  }
+}
+```
+
+**Windsurf**: put this in `~/.codeium/windsurf/mcp_config.json`, then press
+refresh in the MCP panel:
+
+```json
+{
+  "mcpServers": {
+    "wow": { "command": "npx", "args": ["-y", "hated-wow-mcp"] }
+  }
+}
+```
+
+**VS Code**: click the button above, or put this in `.vscode/mcp.json` (note
+`servers`, not `mcpServers`):
+
+```json
+{
+  "servers": {
+    "wow": { "type": "stdio", "command": "npx", "args": ["-y", "hated-wow-mcp"] }
+  }
+}
+```
+
+**Claude Desktop**: download the
+[.mcpb bundle](https://github.com/RdyGaming/hated-wow-mcp/releases/latest/download/hated-wow-mcp.mcpb)
+and open it. [More clients and manual setup](#more-clients) are below.
+
+That is the whole setup. Ask *"Using the WoW MCP, what does C_Item.GetItemInfo
+return?"* and you should get the full 18-value signature.
+
+### What you get, and when
+
+| When | What works |
+| --- | --- |
+| **Right away** | Lua API, event and type search for every client, Lua linting, TOC and XML validation, addon scaffolding |
+| **After the first run syncs** (a few minutes, in the background) | Blizzard's UI source, CVars, icons, FileDataIDs, atlases, model search |
+| **With World of Warcraft installed** | Export creatures, NPCs, props, buildings and terrain from your local CASC storage to glTF or OBJ with PNG textures, ready for Blender |
+
+29 tools in all. The first launch downloads roughly 250 MB from
+[public mirrors](#what-it-knows), more if you have several WoW clients installed.
+A tool that needs data still on its way says so, and `wow_data_status` shows
+progress. Set `WOW_MCP_AUTO_SYNC=off` to [turn it off](#the-first-run-sync).
 
 > ### ☕ Support this project
 > Hated WoW MCP is free and always will be. If it saves you time, you can buy me
@@ -29,20 +93,9 @@ Battle.net web API in this server, no armory lookups, no auction house.
 
 ---
 
-## Quick start
+## More clients
 
-Requires **Node 20+**. Nothing to clone, nothing to build.
-
-### Claude Code
-
-```bash
-claude mcp add wow -- npx -y hated-wow-mcp
-```
-
-Add `-s user` to make it available in every project instead of just the current
-one. Verify with `claude mcp list`.
-
-### Claude Desktop
+### Claude Desktop, by hand
 
 Edit your config file:
 
@@ -131,42 +184,47 @@ That starts a live server in about 4 seconds. From a
 [clone](#running-from-a-clone), `"command": "node"` with the path to
 `dist/index.js` starts in half a second and needs no network.
 
-**Tool approvals.** 23 of the 28 tools only read local data and declare that
+**Tool approvals.** 22 of the 29 tools only read local data and declare that
 (`readOnlyHint`), so a client that prompts per call can safely skip them. The
 exceptions are `wow_model_export`, `wow_creature_export`, `wow_texture_export`, `wow_map_export` and `wow_item_search` (only with `outputFile`), which write into the
-folder you name, and `wow_addon_scaffold`. The scaffold writes files only when you pass `write`,
+folder you name, `wow_data_sync`, which downloads
+into the data folder, and `wow_addon_scaffold`. The scaffold writes files only when you pass `write`,
 and it refuses to overwrite an addon that already exists unless you also pass
 `overwrite`. If you use auto-approve, leave that one out of the list.
 
 See `mcp-config.example.json` in this repo for a starting file.
 
-### Then sync the game data
+### The first run sync
 
-The Lua API indexes ship inside the package, so **API search, type and event
-lookup, linting, TOC/XML validation and scaffolding work the moment you add it**
-with no sync and no waiting.
+The Lua API indexes ship inside the package. The UI source and the art data are
+too large to ship, so the first launch fetches them in the background: the
+exporter's table layouts and the ~149 MB listfile, then Blizzard's UI source (~44
+MB per client). It takes a few minutes. Nothing waits for it, and the tools
+use each part as soon as it lands.
 
-The UI source corpus and the art/FileDataID lookups are too large to ship, so
-those nine tools, the CVar lookup included, need a one-time sync. It needs
-**git** on your PATH:
+- It runs once. Later launches only fetch what is missing, and a step that failed
+  waits a day before trying again by itself.
+- Close the client partway and the next launch picks up with the unfinished step.
+- Several clients share one download.
+- **git** is used if you have it, for cheaper updates later, but is not required.
+
+Refresh after a patch by asking your assistant to call `wow_data_sync`, or from a
+terminal:
 
 ```bash
 npx -y hated-wow-mcp sync all
 ```
 
-> **Before you sync:** open **<https://wago.tools/>** once in your browser and
-> let the page fully load. wago.tools sits behind bot protection, and visiting
-> it first from the same connection lets the atlas download through. Skip this
-> and the atlas step may fail with HTTP 403.
+Re-running is cheap: an unchanged listfile is revalidated rather than downloaded
+again.
 
-That fetches a ~44 MB shallow clone of Blizzard's UI source and a ~149 MB
-listfile, a few minutes on first run. Re-running later is cheap: an unchanged
-listfile is revalidated rather than re-downloaded, so a no-op sync takes about
-two seconds.
+To keep the server off the network entirely, set `WOW_MCP_AUTO_SYNC=off` in its
+`env`. Then nothing is fetched unless you run the command above or a client calls
+`wow_data_sync`.
 
 ### Classic and WoW Forever
 
-A bare `sync all` (or `sync ui-source`) indexes your default client's UI source,
+The first run, like a bare `sync all` or `sync ui-source`, indexes your default client's UI source,
 retail unless you set `WOW_DEFAULT_FLAVOR`, **plus every WoW client it finds
 installed**. With `_forever_` installed, WoW Forever is indexed with no
 flag. With only retail installed, nothing extra is downloaded. The log says what
@@ -208,7 +266,7 @@ You should get a full 18-value signature. Or run the server directly:
 npx hated-wow-mcp --list
 ```
 
-That should print all 28 tools.
+That should print all 29 tools.
 
 ### Where the data lives
 
@@ -242,7 +300,7 @@ npm run sync-all
 npm test
 ```
 
-`npm test` should report **111 passed, 0 failed**. On Windows, `setup.cmd` does
+`npm test` should report **113 passed, 0 failed**. On Windows, `setup.cmd` does
 all five steps and prints the absolute path you need below.
 
 A clone keeps its synced data in `data/` beside the source rather than in the OS
@@ -321,6 +379,8 @@ All settings are optional, see `.env.example`.
 | `WOW_DEFAULT_FLAVOR` | Client to answer for when a tool call doesn't name one: `mainline`, `mists`, `cata`, `wrath`, `tbc`, `vanilla`, `forever`. Defaults to `mainline`. |
 | `WOW_INSTALL_PATH` | Your WoW folder. Auto-detected if unset. |
 | `WOW_ADDON_PATH` | AddOns folder the file tools read and write. Confines them to that directory. |
+| `WOW_MCP_DATA_DIR` | Where synced data is stored. Defaults to the [OS cache directory](#where-the-data-lives). |
+| `WOW_MCP_AUTO_SYNC` | Set to `off` to stop the first run from downloading the larger data sets. |
 
 ---
 
@@ -380,7 +440,8 @@ tracks patches without anyone hand-maintaining a list.
 | `wow_file_search` | Path ↔ FileDataID, both directions |
 | `wow_icon_search` | Find an icon and get both usable reference forms |
 | `wow_atlas_search` | Find a `SetAtlas` element with size and coordinates |
-| `wow_data_status` | Show which game data sets are synced |
+| `wow_data_status` | Show which game data sets are synced, and the progress of a background sync |
+| `wow_data_sync` | Download or refresh the synced data in the background |
 
 **Model export** (reads your local install directly)
 
@@ -399,17 +460,10 @@ The exporter opens the CASC storage under your game folder directly and writes
 into the folder you name, keeping the game's own folder layout, so the relative
 texture paths in the files resolve in Blender. MTL paths use
 forward slashes because Blender's importer mangles backslash-relative ones. It
-needs `sync game-data` for the listfile and one small extra sync (`sync all`
-runs both):
-
-```
-npx -y hated-wow-mcp sync model-data
-```
-
-That fetches table layouts from WoWDBDefs and decryption keys from TACTKeys; no
-game files are downloaded. The first export in a session takes about 30 seconds
+needs the listfile plus table layouts from WoWDBDefs and decryption keys from
+TACTKeys, all part of the first run sync; no game files are downloaded. The first export in a session takes about 30 seconds
 while the storage index loads. Data synced before 0.8.0 lacks the NPC gear
-tables, so run `sync model-data` again after updating. Not covered yet: armor
+tables; the next launch fetches them. Not covered yet: armor
 that ships as extra skinned meshes (some recent sets), hair and face textures on
 humanoids, and player characters.
 
@@ -487,18 +541,14 @@ since removed is worse than no answer at all.
 
 ### wago.tools access
 
-**Open <https://wago.tools/> in a browser and let it load before running
-`sync-game-data` or `sync-all`.** The site is behind bot protection, and a
-browser visit from the same connection clears the way for the atlas download
-that follows. Doing this first avoids most atlas failures.
-
-If the atlas step still reports HTTP 403, wago.tools is refusing the connection
-outright: it blocks many datacentre, cloud and VPN IP ranges. Run it from a
+The atlas comes from wago.tools, which is behind bot protection. If the atlas step
+reports HTTP 403, open <https://wago.tools/> in a browser, let it load, and sync
+again. If that does not clear it, the site is refusing the connection outright: it blocks many datacentre, cloud and VPN IP ranges. Run it from a
 normal desktop connection, with any VPN off.
 
 This never blocks the rest of the sync. The file index in the same script comes
 from GitHub and works regardless, and only `wow_atlas_search` depends on the
-atlas step. The other 19 tools are unaffected.
+atlas step. The other tools are unaffected.
 
 ---
 
@@ -515,11 +565,11 @@ src/
   toc/                 .toc parser and validator
   scaffold/            addon generator
   tools/               MCP tool definitions
-  sync/                the three sync scripts, plus their shared entry point
+  sync/                the sync scripts, their shared entry point, and the first run sync
   paths.ts             bundled vs. synced data locations
 server.js              local web UI backend (npm run web)
 index.html             local web UI frontend
-test/smoke.mjs         111 end-to-end checks against real data
+test/smoke.mjs         113 end-to-end checks against real data
 data/                  bundled API indexes, plus synced ones in a clone
 ```
 
@@ -562,13 +612,11 @@ clone: you skipped `npm run build`, or the path in your config is wrong. It must
 be absolute. On npx, use `"command": "npx", "args": ["-y", "hated-wow-mcp"]` and
 there is no path to get wrong.
 
-**UI source, art or icon lookups return nothing.** Those need the one-time sync.
-Run `npx -y hated-wow-mcp sync all` (or `npm run sync-all` from a clone), then check
-`wow_data_status`: it reports where it looked and when that data was built.
+**UI source, art or icon lookups say data is missing.** Check `wow_data_status`: it
+shows whether the first run sync is still going, what failed, and where the log is.
+Call `wow_data_sync` to try again (from a clone, `npm run sync-all`).
 
-**The sync fails.** You need `git` on your PATH for the UI source step. For an
-HTTP 403 on the atlas step, see the wago.tools note in
-[Quick start](#then-sync-the-game-data).
+**The atlas step fails with HTTP 403.** See [wago.tools access](#wagotools-access).
 
 **Data seems stale after an update.** `npx` caches the package. Force the newest
 release with `npx -y hated-wow-mcp@latest`, or clear it with `npm cache clean

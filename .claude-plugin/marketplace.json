@@ -1,0 +1,12 @@
+{
+  "name": "hated-gaming",
+  "description": "World of Warcraft addon development tools from Hated Gaming.",
+  "owner": { "name": "Hated Gaming" },
+  "plugins": [
+    {
+      "name": "hated-wow-mcp",
+      "source": "./plugin",
+      "description": "World of Warcraft addon development: Lua API, Blizzard's UI source, art lookups, linting and 3D export."
+    }
+  ]
+}

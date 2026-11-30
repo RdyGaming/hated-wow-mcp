@@ -71,7 +71,9 @@ For clarity, since it narrows the surface considerably:
 
 - No Battle.net or web API calls, no credentials, no API keys, no auth of any
   kind.
-- No telemetry, no analytics, no outbound traffic at all during normal
-  operation — only the sync scripts reach the network, and only to the public
-  mirrors named in the README.
+- No telemetry and no analytics. Only the data syncs reach the network, and only
+  to the public mirrors named in the README. An installed copy runs them by
+  itself once, on first launch, to fetch what is missing; `WOW_MCP_AUTO_SYNC=off`
+  turns that off. After that they run only when you or your client ask for one
+  (`sync`, or the `wow_data_sync` tool). Nothing is ever uploaded.
 - Nothing is executed from synced data; Lua and XML are parsed, never run.

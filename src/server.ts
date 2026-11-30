@@ -100,6 +100,8 @@ export function createServer(): McpServer {
         "    catches removed APIs and taint problems that only appear at runtime.",
         "  - Reference art through wow_file_search / wow_atlas_search rather than",
         "    guessing texture paths; a wrong path fails silently in-game.",
+        "  - On a first run the larger data sets download in the background. If a",
+        "    tool says so, carry on with the API tools and try it again shortly.",
       ].join("\n"),
     },
   );

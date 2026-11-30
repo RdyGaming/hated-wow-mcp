@@ -1,6 +1,7 @@
 import { resolve } from "node:path";
 
 import { BUNDLED_DIR, cacheRoot, isCheckout } from "./paths.js";
+import { readState, syncProgress, type Step } from "./sync/state.js";
 
 /** Where the bundled API index, XSD and manifest live. */
 export const DATA_DIR = BUNDLED_DIR;
@@ -103,7 +104,7 @@ export type FlavorId = keyof typeof FLAVORS;
 export const FLAVOR_IDS = Object.keys(FLAVORS) as [string, ...string[]];
 
 export function resolveFlavor(id?: string): Flavor {
-  const key = (id ?? process.env.WOW_DEFAULT_FLAVOR ?? "mainline").toLowerCase();
+  const key = (id || process.env.WOW_DEFAULT_FLAVOR?.trim() || "mainline").toLowerCase();
   const flavor = FLAVORS[key];
   if (!flavor) {
     throw new Error(
@@ -357,21 +358,34 @@ export function syncCommand(sync: string, args = ""): string {
 /**
  * Appended wherever a tool tells someone to run a sync. The reader is often an
  * AI assistant, and a chat-only client has no shell to run it in. Without this
- * it either gives up or asks the user something vague. The server deliberately
- * cannot sync for it: it makes no network calls of its own.
+ * it either gives up or asks the user something vague.
  */
 export const RUN_IT_YOURSELF =
-  "If you cannot run commands, ask the user to run it in a terminal, then try again.";
+  "If you cannot run commands, call the wow_data_sync tool instead, then try again in a minute or two.";
+
+/**
+ * How to get a data set that is not there: wait, when the background sync is
+ * already fetching it, otherwise the command to run and why it failed last time.
+ */
+export function syncAdvice(sync: string, args = ""): string {
+  const running = syncProgress();
+  if (running) {
+    return `${running}\nThere is nothing to run. Try again in a minute or two; wow_data_status shows progress.`;
+  }
+  const problem = readState().failed?.[sync as Step];
+  return [
+    `Run \`${syncCommand(sync, args)}\` to fetch and index it.`,
+    RUN_IT_YOURSELF,
+    ...(problem ? [`The last automatic attempt failed: ${problem}`] : []),
+  ].join("\n");
+}
 
 export function dataMissingMessage(what: string, sync: string): string {
-  const command = syncCommand(sync);
-
   return [
     `The ${what} data set has not been built yet.`,
     "",
-    `Run \`${command}\` to fetch and index it.`,
-    "That sync downloads from public mirrors and needs outbound network access.",
-    RUN_IT_YOURSELF,
+    syncAdvice(sync),
+    "The sync downloads from public mirrors and needs outbound network access.",
     "",
     `It will be written to ${cacheRoot()}`,
   ].join("\n");

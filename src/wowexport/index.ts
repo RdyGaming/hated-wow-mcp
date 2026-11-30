@@ -11,7 +11,7 @@ import { createRequire } from "node:module";
 import { join } from "node:path";
 import { createInterface } from "node:readline";
 
-import { findInstallations, type Installation } from "../config.js";
+import { findInstallations, syncAdvice, type Installation } from "../config.js";
 import { cacheRoot } from "../paths.js";
 
 export interface ExportResult {
@@ -133,17 +133,27 @@ const PRODUCT_BY_API: Record<string, string> = {
 export const dataDir = (): string => join(cacheRoot(), "wowexport");
 export const listfileCsv = (): string => join(cacheRoot(), ".cache", "community-listfile.csv");
 
-export const SETUP_MESSAGE =
-  "The model exporter needs two synced data sets: the FileDataID listfile and the DBD " +
-  "table definitions. Ask the user to run `npx -y hated-wow-mcp sync game-data` and " +
-  "`npx -y hated-wow-mcp sync model-data` (from a clone: `npm run sync-game-data` and " +
-  "`npm run sync-model-data`). This server makes no network calls itself.";
+/**
+ * The table layouts are all there. Checks the newest additions (NPC gear, then
+ * items), which data synced by an older version lacks, and the key file, which
+ * the sync writes last.
+ */
+export function modelDataReady(): boolean {
+  return [
+    "dbd/ModelFileData.dbd",
+    "dbd/NPCModelItemSlotDisplayInfo.dbd",
+    "dbd/ItemSparse.dbd",
+    "tact.json",
+  ].every((file) => existsSync(join(dataDir(), file)));
+}
 
 export function setupProblem(): string | null {
-  if (!existsSync(listfileCsv())) return SETUP_MESSAGE;
-  if (!existsSync(join(dataDir(), "dbd", "ModelFileData.dbd"))) return SETUP_MESSAGE;
-  // NPC gear tables arrived in 0.8.0; data synced before that lacks them.
-  if (!existsSync(join(dataDir(), "dbd", "NPCModelItemSlotDisplayInfo.dbd"))) return SETUP_MESSAGE;
+  if (!existsSync(listfileCsv())) {
+    return `The exporter needs the FileDataID listfile.\n\n${syncAdvice("game-data")}`;
+  }
+  if (!modelDataReady()) {
+    return `The exporter needs the DBD table definitions.\n\n${syncAdvice("model-data")}`;
+  }
   return null;
 }
 
@@ -204,6 +214,11 @@ export interface ModelEntry {
 const WMO_PART = /(_\d\d\d_)|(_\d\d\d.wmo$)|(lod\d.wmo$)/;
 
 let models: ModelEntry[] | null = null;
+
+/** Drops what is in memory, so the next search reads what a sync just wrote. */
+export function resetModelCache(): void {
+  models = null;
+}
 
 export async function loadModels(): Promise<ModelEntry[]> {
   if (models) return models;

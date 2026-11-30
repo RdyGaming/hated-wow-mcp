@@ -33,6 +33,7 @@ import { resolve } from "node:path";
 
 import { DATA_PATHS, defaultSyncIndexes } from "../config.js";
 import { cacheRoot } from "../paths.js";
+import { writeAtomic } from "./state.js";
 import { WAGO_PRODUCT, pickLatestBuild, type WagoBuild } from "./wago.js";
 
 // Both indexes are heavy and rebuilt from upstream, so they belong in the
@@ -314,7 +315,7 @@ async function fetchDb2(table: string, build?: string): Promise<Record<string, s
         "IP — try a normal desktop connection with any VPN turned off.",
         "",
         "This step only powers wow_atlas_search. The file index above is already",
-        "written, and the other 18 tools work without it.",
+        "written, and the other tools work without it.",
       ].join("\n"),
     );
   }
@@ -418,7 +419,7 @@ async function main(): Promise<void> {
     process.stderr.write("file index already current — skipped (--force to rebuild)\n");
   } else {
     const filesPath = resolve(DATA_DIR, "files-index.json");
-    await writeFile(filesPath, JSON.stringify(files), "utf8");
+    writeAtomic(filesPath, JSON.stringify(files));
     process.stderr.write(`wrote ${filesPath} (${JSON.stringify(files.counts)})\n`);
   }
 
@@ -451,11 +452,7 @@ async function main(): Promise<void> {
 
       const atlas = await buildAtlasIndex(build);
       const atlasPath = DATA_PATHS.atlasFor(key);
-      await writeFile(
-        atlasPath,
-        JSON.stringify({ ...atlas, flavor: key, product: WAGO_PRODUCT[key] }),
-        "utf8",
-      );
+      writeAtomic(atlasPath, JSON.stringify({ ...atlas, flavor: key, product: WAGO_PRODUCT[key] }));
       process.stderr.write(
         `wrote ${atlasPath} [${key}, build ${atlas.build}] (${JSON.stringify(atlas.counts)})\n`,
       );

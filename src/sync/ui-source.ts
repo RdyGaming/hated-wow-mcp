@@ -15,12 +15,23 @@
  */
 
 import { execFileSync } from "node:child_process";
-import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
-import { mkdir, writeFile } from "node:fs/promises";
+import {
+  createWriteStream,
+  existsSync,
+  readFileSync,
+  readdirSync,
+  renameSync,
+  rmSync,
+  statSync,
+} from "node:fs";
+import { mkdir } from "node:fs/promises";
 import { join, relative, resolve, sep } from "node:path";
+import { Readable } from "node:stream";
+import { pipeline } from "node:stream/promises";
 
 import { defaultSyncIndexes } from "../config.js";
 import { cacheRoot } from "../paths.js";
+import { writeAtomic } from "./state.js";
 
 // A ~48MB checkout plus its index — writable cache root, not the package.
 const DATA_DIR = cacheRoot();
@@ -58,17 +69,59 @@ function git(args: string[], cwd: string): string {
     encoding: "utf8",
     stdio: ["ignore", "pipe", "pipe"],
     maxBuffer: 64 * 1024 * 1024,
+    windowsHide: true,
   });
+}
+
+function hasGit(): boolean {
+  try {
+    execFileSync("git", ["--version"], { stdio: "ignore", windowsHide: true });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * The same tree without git: GitHub's tarball, unpacked with the `tar` that
+ * ships with Windows 10+, macOS and Linux. Named by full path on Windows so a
+ * GNU tar earlier on PATH, which reads `C:` as a remote host, is not picked up.
+ */
+async function downloadTarball(branch: string, dest: string): Promise<void> {
+  const url = `https://codeload.github.com/Gethe/wow-ui-source/tar.gz/refs/heads/${branch}`;
+  process.stderr.write(`[${branch}] git not found, fetching ${url}\n`);
+  const res = await fetch(url, { headers: { "user-agent": "wow-mcp-server/sync" } });
+  if (!res.ok || !res.body) throw new Error(`HTTP ${res.status} fetching ${url}`);
+
+  const archive = `${dest}.tar.gz`;
+  const tar =
+    process.platform === "win32"
+      ? join(process.env.SystemRoot ?? "C:\\Windows", "System32", "tar.exe")
+      : "tar";
+  try {
+    await pipeline(Readable.fromWeb(res.body as never), createWriteStream(archive));
+    await mkdir(dest, { recursive: true });
+    execFileSync(tar, ["-xzf", archive, "-C", dest, "--strip-components", "1"], {
+      stdio: ["ignore", "ignore", "pipe"],
+      windowsHide: true,
+    });
+  } finally {
+    rmSync(archive, { force: true });
+  }
 }
 
 /**
  * Clones at depth 1, or fast-forwards an existing checkout. Shallow is
  * deliberate: the history of this mirror is large and nothing here needs it.
+ * A fresh copy is built beside the target and renamed into place, so one that
+ * is interrupted never looks like a finished checkout.
  */
-function ensureCheckout(branch: string): string {
+async function ensureCheckout(branch: string): Promise<string> {
   const dir = join(CHECKOUT_DIR, branch);
 
-  if (existsSync(join(dir, ".git"))) {
+  const gitAvailable = hasGit();
+
+  if (gitAvailable && existsSync(join(dir, ".git"))) {
     process.stderr.write(`[${branch}] updating existing checkout…\n`);
     try {
       git(["fetch", "--depth", "1", "origin", branch], dir);
@@ -81,12 +134,18 @@ function ensureCheckout(branch: string): string {
     }
   }
 
-  process.stderr.write(`[${branch}] cloning ${REPO}…\n`);
-  execFileSync(
-    "git",
-    [...GIT_OPTS, "clone", "--depth", "1", "--branch", branch, REPO, dir],
-    { stdio: ["ignore", "inherit", "inherit"] },
-  );
+  const partial = `${dir}.partial`;
+  rmSync(partial, { recursive: true, force: true });
+  if (gitAvailable) {
+    process.stderr.write(`[${branch}] cloning ${REPO}…\n`);
+    // Captured, not inherited: in a live server the real stdout is the MCP
+    // transport, and a worker thread's children would inherit it.
+    git(["clone", "--depth", "1", "--branch", branch, REPO, partial], CHECKOUT_DIR);
+  } else {
+    await downloadTarball(branch, partial);
+  }
+  rmSync(dir, { recursive: true, force: true });
+  renameSync(partial, dir);
   return dir;
 }
 
@@ -329,8 +388,9 @@ async function buildIndex(flavor: string): Promise<UiSourceIndex> {
   const branch = BRANCHES[flavor];
   if (!branch) throw new Error(`unknown flavor: ${flavor}`);
 
-  const dir = ensureCheckout(branch);
-  const commit = git(["rev-parse", "HEAD"], dir).trim();
+  const dir = await ensureCheckout(branch);
+  const commit =
+    hasGit() && existsSync(join(dir, ".git")) ? git(["rev-parse", "HEAD"], dir).trim() : "tarball";
 
   process.stderr.write(`[${flavor}] indexing…\n`);
 
@@ -484,7 +544,7 @@ async function main(): Promise<void> {
     );
   }
 
-  await writeFile(target, JSON.stringify(indexes), "utf8");
+  writeAtomic(target, JSON.stringify(indexes));
   process.stderr.write(
     `\nwrote ${target} (${Object.keys(indexes).join(", ")})\nDone.\n`,
   );

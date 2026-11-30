@@ -1,0 +1,26 @@
+name: Release
+
+# A version tag attaches the Claude Desktop bundle to a GitHub release. The npm
+# and MCP Registry publishes stay manual; tag only once npm has the version.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  bundle:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npm run mcpb
+      - run: gh release create "$GITHUB_REF_NAME" build/hated-wow-mcp.mcpb --generate-notes --verify-tag
+        env:
+          GH_TOKEN: ${{ github.token }}

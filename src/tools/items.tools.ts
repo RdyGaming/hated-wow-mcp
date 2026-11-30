@@ -1,9 +1,9 @@
-import { existsSync, mkdirSync, writeFileSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
+import { mkdirSync, writeFileSync } from "node:fs";
+import { dirname, resolve } from "node:path";
 
 import { z } from "zod";
 
-import { dataDir, hotfixCachePath, openDriver, pickInstall, setupProblem } from "../wowexport/index.js";
+import { hotfixCachePath, openDriver, pickInstall, setupProblem } from "../wowexport/index.js";
 import { cap, errorText, text, type ToolDef } from "./shared.js";
 
 const QUALITY = ["poor", "common", "uncommon", "rare", "epic", "legendary", "artifact", "heirloom"];
@@ -47,11 +47,6 @@ export const itemTools: ToolDef[] = [
     handler: async (args) => {
       const problem = setupProblem();
       if (problem) return errorText(problem);
-      for (const table of ["Item", "ItemSparse"]) {
-        if (!existsSync(join(dataDir(), "dbd", `${table}.dbd`))) {
-          return errorText(`Missing the ${table} table definition. Run the model-data sync (npm run sync-model-data).`);
-        }
-      }
       try {
         const flavor = args.flavor as string | undefined;
         const install = pickInstall(flavor);

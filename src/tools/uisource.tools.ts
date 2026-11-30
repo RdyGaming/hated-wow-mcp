@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { FLAVOR_IDS, resolveFlavor, syncCommand } from "../config.js";
+import { FLAVOR_IDS, resolveFlavor, syncAdvice, syncCommand } from "../config.js";
 import { loadUiSource, readUiFile } from "../uisource/index.js";
 import { isUsedByUi, renderCVar, searchCVars } from "../uisource/cvars.js";
 import {
@@ -146,8 +146,7 @@ export const uiSourceTools: ToolDef[] = [
           return text(
             `There is no CVar data for ${resolved.label} yet. Upstream publishes no ` +
               "registry for it, and the Blizzard UI source has not been synced, which " +
-              `is the only other source.\n\nRun \`${command}\` to index the CVars ` +
-              "Blizzard's own UI uses.",
+              `is the only other source.\n\n${syncAdvice("ui-source", resolved.apiIndex)}`,
           );
         }
         sourceNote +=
