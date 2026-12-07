@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-11-30T18:25:38.797Z",
+  "generatedAt": "2026-12-07T18:31:19.440Z",
   "flavors": {
     "mainline": {
-      "functions": 6440,
-      "events": 1785,
-      "tables": 1697,
-      "globals": 6913,
-      "cvars": 1662
+      "functions": 6680,
+      "events": 1822,
+      "tables": 1779,
+      "globals": 7151,
+      "cvars": 1784
     },
     "classic": {
       "functions": 4591,
